@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/liqxanmod/blob/main/docs/panther-lake-xe3-evidence.schema.json",
+  "title": "Panther Lake Xe3 validation evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "captured_at_utc", "platform", "kernel", "firmware", "userspace", "tests", "benchmarks"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "captured_at_utc": {"type": "string", "format": "date-time"},
+    "platform": {"type": "object", "required": ["vendor", "model", "device_ids", "bios"], "properties": {
+      "vendor": {"type": "string"}, "model": {"type": "string"},
+      "device_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+      "bios": {"type": "string"}, "memory_gib": {"type": "number", "exclusiveMinimum": 0}
+    }, "additionalProperties": true},
+    "kernel": {"type": "object", "required": ["lineage", "source_url", "commit", "release", "config_sha256"], "properties": {
+      "lineage": {"enum": ["distro", "liquorix", "xanmod", "liqxanmod", "other"]},
+      "source_url": {"type": "string", "format": "uri"}, "commit": {"type": "string", "minLength": 7},
+      "release": {"type": "string"}, "config_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+      "xe_driver": {"type": "string"}, "patch_provenance": {"type": "array", "items": {"type": "string"}}
+    }, "additionalProperties": true},
+    "firmware": {"type": "object", "required": ["linux_firmware_revision"], "properties": {
+      "linux_firmware_revision": {"type": "string"},
+      "loaded_firmware": {"type": "array", "items": {"type": "string"}}
+    }, "additionalProperties": true},
+    "userspace": {"type": "object", "required": ["distribution", "mesa", "vulkan", "media"], "properties": {
+      "distribution": {"type": "string"}, "mesa": {"type": "string"}, "vulkan": {"type": "string"},
+      "media": {"type": "string"}, "compute": {"type": "string"}, "compositor": {"type": "string"},
+      "session": {"enum": ["wayland", "x11", "headless", "other"]}
+    }, "additionalProperties": true},
+    "tests": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name", "status"], "properties": {
+      "name": {"type": "string"}, "status": {"enum": ["pass", "fail", "skip", "not-run", "not-assessed"]},
+      "details": {"type": "string"}, "artifact": {"type": "string", "format": "uri"}
+    }, "additionalProperties": false}},
+    "benchmarks": {"type": "array", "items": {"type": "object", "required": ["name", "version", "result", "power_profile", "resolution"], "properties": {
+      "name": {"type": "string"}, "version": {"type": "string"}, "result": {"type": "number"},
+      "unit": {"type": "string"}, "power_profile": {"type": "string"}, "resolution": {"type": "string"},
+      "temperature_c": {"type": "number"}, "average_power_w": {"type": "number"}
+    }, "additionalProperties": true}},
+    "notes": {"type": "string"}
+  }
+}
