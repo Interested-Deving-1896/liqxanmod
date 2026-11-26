@@ -141,3 +141,8 @@ for the underlying accessibility reference.
 <!-- AI:start:license -->
 [MIT](https://github.com/Interested-Deving-1896/liqxanmod/blob/main/LICENSE) © 2026 [Interested-Deving-1896](https://github.com/Interested-Deving-1896)
 <!-- AI:end:license -->
+
+
+## Framework hardware support
+
+Framework Computer hardware source provenance, model-specific compatibility requirements and safe integration boundaries are documented in [Framework hardware support](docs/framework-hardware-support.md). This is an integration contract, not a claim of tested hardware support.
