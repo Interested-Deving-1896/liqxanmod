@@ -30,7 +30,7 @@ if ! git -C "$NVDRIVER_DIR" cat-file -e "${NVDRIVER_REF}^{commit}" 2>/dev/null; 
 fi
 actual="$(git -C "$NVDRIVER_DIR" rev-parse "${NVDRIVER_REF}^{commit}")"
 [[ "$actual" == "$NVDRIVER_REF" ]] || fail "Resolved nvdriver commit does not match requested pin"
-[[ -z "$(git -C "$NVDRIVER_DIR" status --porcelain)" ]] || fail "nvdriver checkout is dirty; refusing to overwrite local changes"
+[[ -z "$(git -C "$NVDRIVER_DIR" status --porcelain --untracked-files=no)" ]] || fail "nvdriver checkout is dirty; refusing to overwrite local changes"
 git -C "$NVDRIVER_DIR" checkout --detach "$NVDRIVER_REF" >/dev/null
 [[ -f "$NVDRIVER_DIR/Makefile" && -f "$NVDRIVER_DIR/utils.mk" ]] || fail "Pinned checkout lacks the expected nvdriver build interface"
 printf 'Building nvdriver %s against kernel output %s (%s)\n' "$NVDRIVER_REF" "$KERNEL_OUTPUT" "$KERNEL_ARCH"
