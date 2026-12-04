@@ -38,4 +38,4 @@ jobs:
           grep -F "Set KERNEL_SOURCES to the kernel source/header tree" error.log
 
       - name: Verify explicit build entry point
-        run: make -f integrations/nvdriver/Makefile -n nvdriver-build
+        run: make -n nvdriver-build
