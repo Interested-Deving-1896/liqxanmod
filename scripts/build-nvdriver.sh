@@ -23,6 +23,7 @@ KERNEL_SOURCES="$(realpath "$KERNEL_SOURCES")"
 KERNEL_OUTPUT="$(realpath "$KERNEL_OUTPUT")"
 KERNEL_RELEASE="$(make -s -C "$KERNEL_SOURCES" O="$KERNEL_OUTPUT" ARCH="$KERNEL_ARCH" kernelrelease)"
 [[ -n "$KERNEL_RELEASE" ]] || fail "Could not determine kernel release from the supplied source/output"
+[[ "$KERNEL_RELEASE" =~ ^[A-Za-z0-9._+-]+$ ]] || fail "Kernel release contains unsafe path characters"
 mkdir -p "$(dirname "$NVDRIVER_DIR")"
 if [[ ! -d "$NVDRIVER_DIR/.git" ]]; then
   [[ ! -e "$NVDRIVER_DIR" ]] || fail "$NVDRIVER_DIR exists but is not a Git checkout; move it aside manually"
