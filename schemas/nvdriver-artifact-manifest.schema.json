@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/liqxanmod/blob/main/schemas/nvdriver-artifact-manifest.schema.json",
+  "title": "Liqxanmod optional nvdriver artifact manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "provider", "source", "kernel", "build", "modules", "qualification", "installation"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "provider": { "const": "nvdriver" },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["url", "commit"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "kernel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["release", "arch", "config_sha256", "module_symvers_sha256"],
+      "properties": {
+        "release": { "type": "string", "minLength": 1 },
+        "arch": { "enum": ["x86", "arm64"] },
+        "config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "module_symvers_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "build": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kernel_sources", "kernel_output"],
+      "properties": {
+        "kernel_sources": { "type": "string", "minLength": 1 },
+        "kernel_output": { "type": "string", "minLength": 1 }
+      }
+    },
+    "modules": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^modules/.+\\.ko$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "qualification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["compile", "load", "functional", "hardware"],
+      "properties": {
+        "compile": { "const": "built" },
+        "load": { "const": "not-tested" },
+        "functional": { "const": "not-tested" },
+        "hardware": { "const": "not-tested" }
+      }
+    },
+    "installation": { "const": "not-performed" }
+  }
+}
