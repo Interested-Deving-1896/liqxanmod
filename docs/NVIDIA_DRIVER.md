@@ -5,7 +5,7 @@ LiqXanmod coordinates the optional NVIDIA companion-module build. It uses the sa
 - Disabled unless `make nvdriver-build` is explicitly invoked (or a provider's documented opt-in is set).
 - Source defaults to pinned nvdriver commit `5879d3b33b13a10df22b403927027ca7c19111af`; overrides require a full reviewed 40-character SHA.
 - Builds only against the supplied completed kernel source/output pair, `.config`, and `Module.symvers`.
-- Produces a separate deterministic tar.gz bundle containing `.ko` files, `nvdriver-manifest.json`, and `SHA256SUMS` under `artifacts/nvdriver/<kernel-release>/<arch>/`.
+- Produces a separate separate tar.gz bundle containing `.ko` files, `nvdriver-manifest.json`, and `SHA256SUMS` under `artifacts/nvdriver/<kernel-release>/<arch>/`.
 - The manifest records the source commit, kernel release/architecture, config and symbol-version hashes, module hashes, and explicit compile/load/functional/hardware qualification states.
 - The shared manifest schema is `schemas/nvdriver-artifact-manifest.schema.json`.
 - Does not install, sign, load, unload, register DKMS, modify initramfs, change boot configuration, or replace another driver.
