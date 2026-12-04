@@ -81,7 +81,7 @@ manifest = {
         "config_sha256": digest(pathlib.Path(os.environ["KERNEL_OUTPUT"]) / ".config"),
         "module_symvers_sha256": digest(pathlib.Path(os.environ["KERNEL_OUTPUT"]) / "Module.symvers"),
     },
-    "build": {"kernel_sources": os.environ["KERNEL_SOURCES"], "kernel_output": os.environ["KERNEL_OUTPUT"]},
+    "build": {"kernel_sources": "provided-source-tree", "kernel_output": "provided-output-tree"},
     "modules": modules,
     "qualification": {
         "compile": "built",
