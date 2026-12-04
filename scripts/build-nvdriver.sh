@@ -37,19 +37,30 @@ fi
 actual="$(git -C "$NVDRIVER_DIR" rev-parse "${NVDRIVER_REF}^{commit}")"
 [[ "$actual" == "$NVDRIVER_REF" ]] || fail "Resolved nvdriver commit does not match requested pin"
 [[ -z "$(git -C "$NVDRIVER_DIR" status --porcelain --untracked-files=no)" ]] || fail "nvdriver checkout is dirty; refusing to overwrite local changes"
-git -C "$NVDRIVER_DIR" checkout --detach "$NVDRIVER_REF" >/dev/null
 [[ -f "$NVDRIVER_DIR/Makefile" && -f "$NVDRIVER_DIR/utils.mk" ]] || fail "Pinned checkout lacks the expected nvdriver build interface"
+mkdir -p "${ROOT}/.cache"
+BUILD_PARENT="$(mktemp -d "${ROOT}/.cache/nvdriver-build.XXXXXX")"
+BUILD_DIR="${BUILD_PARENT}/checkout"
+STAGE=""
+cleanup() {
+  if [[ -d "$BUILD_DIR" ]]; then
+    git -C "$NVDRIVER_DIR" worktree remove --force "$BUILD_DIR" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$BUILD_PARENT"
+  [[ -z "$STAGE" || ! -d "$STAGE" ]] || rm -rf "$STAGE"
+}
+trap cleanup EXIT
+git -C "$NVDRIVER_DIR" worktree add --detach "$BUILD_DIR" "$NVDRIVER_REF" >/dev/null
 printf 'Building nvdriver %s against kernel %s (%s)\n' "$NVDRIVER_REF" "$KERNEL_RELEASE" "$KERNEL_ARCH"
-make -C "$NVDRIVER_DIR" -j"$JOBS" KERNEL_SOURCES="$KERNEL_SOURCES" KERNEL_OUTPUT="$KERNEL_OUTPUT" ARCH="$KERNEL_ARCH" modules
-mapfile -t modules < <(find "$NVDRIVER_DIR" -type f -name '*.ko' -not -path '*/target/*' | sort)
+make -C "$BUILD_DIR" -j"$JOBS" KERNEL_SOURCES="$KERNEL_SOURCES" KERNEL_OUTPUT="$KERNEL_OUTPUT" ARCH="$KERNEL_ARCH" modules
+mapfile -t modules < <(find "$BUILD_DIR" -type f -name '*.ko' -not -path '*/target/*' | sort)
 (("${#modules[@]}" > 0)) || fail "Build returned successfully but produced no .ko modules"
 DEST="${ARTIFACT_ROOT}/${KERNEL_RELEASE}/${KERNEL_ARCH}"
 mkdir -p "$DEST"
 STAGE="$(mktemp -d "$DEST/.nvdriver-stage.XXXXXX")"
-trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/modules"
 for module in "${modules[@]}"; do
-  relative="${module#"$NVDRIVER_DIR"/}"
+  relative="${module#"$BUILD_DIR"/}"
   mkdir -p "$STAGE/modules/$(dirname "$relative")"
   cp "$module" "$STAGE/modules/$relative"
 done
