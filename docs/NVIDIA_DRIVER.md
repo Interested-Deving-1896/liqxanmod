@@ -1,19 +1,16 @@
-# Optional nvdriver companion-module backend
-
-LiqXanMod can build the independently maintained [nvdriver](https://github.com/Interested-Deving-1896/nvdriver) project against an already-built kernel. This is an optional companion-module build, not a kernel-source merge and not a driver installation.
+LiqXanmod coordinates the optional NVIDIA companion-module build. It uses the same artifact contract as the Liquorix and XanMod providers.
 
 ## Safety and support boundary
 
-- Disabled unless the explicit `make nvdriver-build` target is invoked.
-- The source revision is pinned by default to `5879d3b33b13a10df22b403927027ca7c19111af`; override only with a reviewed full 40-character commit SHA.
-- The helper requires a completed kernel build output containing `.config` and `Module.symvers`.
-- It invokes only nvdriver's `modules` target. It does not invoke `modules_install`, DKMS, initramfs tools, signing tools, modprobe, depmod, or bootloader tools.
-- It refuses dirty or mismatched cached nvdriver checkouts and does not reset or delete local files.
-- A successful compile is not evidence of successful module loading, GPU functionality, or hardware qualification.
+- Disabled unless `make nvdriver-build` is explicitly invoked (or a provider's documented opt-in is set).
+- Source defaults to pinned nvdriver commit `5879d3b33b13a10df22b403927027ca7c19111af`; overrides require a full reviewed 40-character SHA.
+- Builds only against the supplied completed kernel source/output pair, `.config`, and `Module.symvers`.
+- Produces a separate deterministic tar.gz bundle containing `.ko` files, `nvdriver-manifest.json`, and `SHA256SUMS` under `artifacts/nvdriver/<kernel-release>/<arch>/`.
+- The manifest records the source commit, kernel release/architecture, config and symbol-version hashes, module hashes, and explicit compile/load/functional/hardware qualification states.
+- The shared manifest schema is `schemas/nvdriver-artifact-manifest.schema.json`.
+- Does not install, sign, load, unload, register DKMS, modify initramfs, change boot configuration, or replace another driver.
 
-## Build
-
-Provide the source tree, output tree, and kernel architecture explicitly:
+## Manual build
 
 ```bash
 KERNEL_SOURCES=/path/to/linux-source \
@@ -22,12 +19,12 @@ KERNEL_ARCH=x86 \
 make nvdriver-build
 ```
 
-Use `KERNEL_ARCH=arm64` for an ARM64 kernel. For an out-of-tree kernel build, `KERNEL_SOURCES` and `KERNEL_OUTPUT` may be different paths. Set `NVDRIVER_REF` to a reviewed full commit SHA to test another revision.
+Use `KERNEL_ARCH=arm64` for ARM64. The two kernel paths may differ for an out-of-tree build. Set `NVDRIVER_ARTIFACT_DIR` to change the output root and `NVDRIVER_REF` to a reviewed full commit SHA.
 
-The checkout is cached under `.cache/nvdriver` by default; `NVDRIVER_DIR` and `NVDRIVER_REPO` can override the location and source URL. Build artifacts remain inside that checkout.
+## Provider status
 
-## Kernel provider integration
+- XanMod can opt into a post-kernel-build companion build with `NVDRIVER_BUILD=1`; its output is kept separate from the kernel `.deb` packages.
+- Liquorix's current distro builds run inside upstream Docker build containers and do not expose a verified matching kernel build tree to the host adapter. Its helper therefore remains explicit/manual until that container interface exports the exact source, output, release, and `Module.symvers` safely.
+- A successful compile is not evidence of successful loading, GPU functionality, or physical-hardware qualification. Those remain separate evidence states.
 
-The helper accepts the exact kernel source and output directories from any supported provider. Provider-specific build orchestration should call it only after the kernel's final configuration and complete build have produced the matching `Module.symvers`. Do not pass headers or build outputs from a different kernel release/configuration.
-
-LiqXanMod remains the primary kernel coordinator. Liquorix and XanMod provider builds remain independently usable; this helper does not alter source selection, provider priority, fallback order, or packaging identity.
+Liqxanmod remains the primary kernel coordinator; Liquorix remains secondary and XanMod tertiary. The optional driver does not change kernel source selection or fallback order.
