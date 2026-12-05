@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "scripts/build-nvdriver.sh"
+      - "tests/nvdriver-helper-fixture.sh"
       - "integrations/nvdriver/**"
       - "docs/NVIDIA_DRIVER.md"
       - "schemas/**"
