@@ -1,0 +1,52 @@
+name: Validate optional nvdriver helper
+
+on:
+  pull_request:
+    paths:
+      - "scripts/build-nvdriver.sh"
+      - "tests/nvdriver-helper-fixture.sh"
+      - "integrations/nvdriver/**"
+      - "docs/NVIDIA_DRIVER.md"
+      - "schemas/**"
+      - ".github/workflows/nvdriver-helper.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  helper-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+
+      - name: Check shell syntax
+        run: bash -n scripts/build-nvdriver.sh
+
+      - name: Reject unpinned source revisions
+        run: |
+          if NVDRIVER_REF=not-a-commit bash scripts/build-nvdriver.sh 2>error.log; then
+            echo "Invalid source revision unexpectedly accepted" >&2
+            exit 1
+          fi
+          grep -F "NVDRIVER_REF must be a full 40-character commit SHA" error.log
+
+      - name: Fail closed when kernel build inputs are missing
+        run: |
+          if env -u KERNEL_SOURCES -u KERNEL_OUTPUT -u KERNEL_ARCH bash scripts/build-nvdriver.sh 2>error.log; then
+            echo "Missing kernel inputs unexpectedly accepted" >&2
+            exit 1
+          fi
+          grep -F "Set KERNEL_SOURCES to the kernel source/header tree" error.log
+
+      - name: Validate shared artifact manifest schema
+        run: python3 -m json.tool schemas/nvdriver-artifact-manifest.schema.json >/dev/null
+      - name: Check artifact provenance contract
+        run: |
+          grep -F '"schema_version": "1.0.0"' scripts/build-nvdriver.sh
+          grep -F 'nvdriver-manifest.json' scripts/build-nvdriver.sh
+          grep -F 'SHA256SUMS' scripts/build-nvdriver.sh
+      - name: Exercise hermetic artifact build and manifest
+        run: bash tests/nvdriver-helper-fixture.sh
+      - name: Verify explicit build entry point
+        run: make -n nvdriver-build
