@@ -42,12 +42,14 @@ mkdir -p "${ROOT}/.cache"
 BUILD_PARENT="$(mktemp -d "${ROOT}/.cache/nvdriver-build.XXXXXX")"
 BUILD_DIR="${BUILD_PARENT}/checkout"
 STAGE=""
+ARCHIVE_TMP=""
 cleanup() {
   if [[ -d "$BUILD_DIR" ]]; then
     git -C "$NVDRIVER_DIR" worktree remove --force "$BUILD_DIR" >/dev/null 2>&1 || true
   fi
   rm -rf "$BUILD_PARENT"
   [[ -z "$STAGE" || ! -d "$STAGE" ]] || rm -rf "$STAGE"
+  [[ -z "$ARCHIVE_TMP" || ! -e "$ARCHIVE_TMP" ]] || rm -f "$ARCHIVE_TMP"
 }
 trap cleanup EXIT
 git -C "$NVDRIVER_DIR" worktree add --detach "$BUILD_DIR" "$NVDRIVER_REF" >/dev/null
@@ -109,7 +111,10 @@ PY
   find modules nvdriver-manifest.json -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
 )
 archive="$DEST/nvdriver-${KERNEL_RELEASE}-${KERNEL_ARCH}-${NVDRIVER_REF:0:12}.tar.gz"
-tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner -czf "$archive" -C "$STAGE" modules nvdriver-manifest.json SHA256SUMS
+ARCHIVE_TMP="${archive}.tmp.$"
+tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner -czf "$ARCHIVE_TMP" -C "$STAGE" modules nvdriver-manifest.json SHA256SUMS
+mv -f "$ARCHIVE_TMP" "$archive"
+ARCHIVE_TMP=""
 printf 'Built module artifacts (not installed):\n'
 printf '  %s\n' "${modules[@]}"
 printf 'Artifact bundle: %s\n' "$archive"
