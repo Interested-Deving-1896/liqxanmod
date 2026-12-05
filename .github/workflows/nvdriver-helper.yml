@@ -45,5 +45,7 @@ jobs:
           grep -F '"schema_version": "1.0.0"' scripts/build-nvdriver.sh
           grep -F 'nvdriver-manifest.json' scripts/build-nvdriver.sh
           grep -F 'SHA256SUMS' scripts/build-nvdriver.sh
-      - name: Exercise hermetic artifact build and manifest\n        run: bash tests/nvdriver-helper-fixture.sh\n      - name: Verify explicit build entry point
+      - name: Exercise hermetic artifact build and manifest
+        run: bash tests/nvdriver-helper-fixture.sh
+      - name: Verify explicit build entry point
         run: make -n nvdriver-build
