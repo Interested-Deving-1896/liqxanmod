@@ -112,7 +112,7 @@ PY
   find modules nvdriver-manifest.json -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
 )
 archive="$DEST/nvdriver-${KERNEL_RELEASE}-${KERNEL_ARCH}-${NVDRIVER_REF:0:12}.tar.gz"
-ARCHIVE_TMP="${archive}.tmp.$"
+ARCHIVE_TMP="$(mktemp "${archive}.tmp.XXXXXX")"
 tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner -czf "$ARCHIVE_TMP" -C "$STAGE" modules nvdriver-manifest.json SHA256SUMS
 mv -f "$ARCHIVE_TMP" "$archive"
 ARCHIVE_TMP=""
