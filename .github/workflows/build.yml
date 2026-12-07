@@ -20,6 +20,11 @@ on:
         default: MAIN
         type: choice
         options: [MAIN, EDGE, LTS, RT]
+      nvdriver_build:
+        description: "Build optional nvdriver modules against the completed kernel tree"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   shellcheck:
@@ -133,11 +138,34 @@ jobs:
           make -j"$(nproc)" ARCH=x86 bzImage
         timeout-minutes: 90
 
+      - name: Build kernel modules for optional nvdriver
+        if: ${{ inputs.nvdriver_build }}
+        run: make -j"$(nproc)" ARCH=x86 modules
+        working-directory: kernel/src
+        timeout-minutes: 90
+
+      - name: Build optional nvdriver companion modules
+        if: ${{ inputs.nvdriver_build }}
+        env:
+          KERNEL_SOURCES: ${{ github.workspace }}/kernel/src
+          KERNEL_OUTPUT: ${{ github.workspace }}/kernel/src
+          KERNEL_ARCH: x86
+          NVDRIVER_ARTIFACT_DIR: ${{ github.workspace }}/artifacts/nvdriver
+        run: bash scripts/build-nvdriver.sh
+
       - name: Upload bzImage artifact
         uses: actions/upload-artifact@v7
         with:
           name: bzImage-${{ matrix.mode }}-${{ matrix.branch }}-${{ matrix.distro }}
           path: kernel/src/arch/x86/boot/bzImage
+          if-no-files-found: error
+
+      - name: Upload optional nvdriver artifact
+        if: ${{ inputs.nvdriver_build }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nvdriver-${{ matrix.mode }}-${{ matrix.branch }}-${{ matrix.distro }}
+          path: artifacts/nvdriver/**/*.tar.gz
           if-no-files-found: error
 
   release:
