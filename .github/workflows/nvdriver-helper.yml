@@ -9,6 +9,7 @@ on:
       - "docs/NVIDIA_DRIVER.md"
       - "schemas/**"
       - ".github/workflows/nvdriver-helper.yml"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
@@ -45,6 +46,8 @@ jobs:
         run: |
           grep -F '"schema_version": "1.0.0"' scripts/build-nvdriver.sh
           grep -F 'nvdriver-manifest.json' scripts/build-nvdriver.sh
+          grep -F 'inputs.nvdriver_build' .github/workflows/build.yml
+          grep -F 'KERNEL_OUTPUT:' .github/workflows/build.yml
           grep -F 'SHA256SUMS' scripts/build-nvdriver.sh
       - name: Exercise hermetic artifact build and manifest
         run: bash tests/nvdriver-helper-fixture.sh
