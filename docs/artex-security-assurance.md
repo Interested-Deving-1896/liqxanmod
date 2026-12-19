@@ -1,0 +1,42 @@
+# ARTEX security-assurance integration
+
+Liqxanmod remains the hybrid kernel flavour/build consumer. ARTEX is an optional,
+out-of-process security-assessment provider; it is not a kernel source resolver,
+patch composer, build engine, or runtime workload detector.
+
+## Intended use
+
+Use ARTEX only for separately authorized assessments of the exposed services
+around the hybrid-kernel lifecycle: build/control APIs, artifact and package
+registries, update endpoints, signing/metadata services, and isolated lab
+interfaces. Kernel source and binary correctness remain established by LKFM
+provenance/qualification and kernel-native tests (KUnit, kselftest, syzkaller,
+static analysis, and architecture-specific runtime testing).
+
+## Required evidence binding
+
+Any future ARTEX result imported by LKFM must bind the exact Liqxanmod flavour,
+source commit, XanMod/Liquorix/Zen patch-series digests and precedence, resolved
+vanilla base, config/profile digest, architecture, toolchain/build identity,
+artifact SHA-256, target profile, ARTEX immutable version/commit, assessment
+task, authorized target allow-list digest, operator approval, timestamps,
+coverage, findings, evidence digests, and retest lineage.
+
+Raw ARTEX status is not a build pass. Missing, stale, partial, or mismatched
+evidence is indeterminate; confirmed policy failures are blocked. LKFM alone
+evaluates qualification. No runtime autodetection or ARTEX agent may silently
+change source, patch, config, or build inputs.
+
+## Safety and license
+
+Default to offline inventory, evidence-schema validation, and dry-run planning.
+Live testing requires written authorization for each target and a per-task
+allow-list, deny rules, bounded budgets, and human approval. Review scanner
+output before ingestion; do not rely solely on scanner-provided scope metadata.
+Do not scan public upstreams, third-party services, or production endpoints
+without explicit written permission.
+
+Keep ARTEX out-of-process and preserve its AGPL-3.0 boundary. No credentials,
+signing keys, raw secrets, or unredacted traffic enter this repository. No
+kernel installation, module loading, boot changes, release, or mirror operation
+is authorized by this integration.
