@@ -16,4 +16,4 @@ Treat every upstream patch series as a separately pinned input. Build an explici
 5. Test results and artifact digests bound to the exact source/config/toolchain tuple.
 6. Differences from the prior qualified baseline and unresolved risks.
 
-Return findings and a dry-run plan only. Do not publish, mirror, release, install, boot, or change host state. See [LKFM kernel content governance](../../../docs/kernel-content-governance.md) and the [LKFM canonical skill set](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/tree/main/agents/skills).
+Return findings and a dry-run plan only. Do not publish, mirror, release, install, boot, or change host state. See [LKFM kernel content governance](../../../docs/kernel-content-governance.md) and the [LKFM canonical skill set](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/tree/feat/kernel-agent-skills-content-governance/agents/skills).
