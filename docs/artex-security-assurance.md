@@ -27,6 +27,15 @@ evidence is indeterminate; confirmed policy failures are blocked. LKFM alone
 evaluates qualification. No runtime autodetection or ARTEX agent may silently
 change source, patch, config, or build inputs.
 
+## LKFM envelope contract
+
+The shared transport contract is version 1.0.0 and is being introduced in
+[LKFM PR #30](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/30)
+at `schemas/lkfm/artex-assessment-envelope.schema.json`. The Liqxanmod adapter
+must populate its exact flavour/source/patch/config/build identity rather than
+accepting a generic kernel label. The LKFM validator can mark evidence eligible
+for LKFM evaluation only; it does not qualify the kernel.
+
 ## Safety and license
 
 Default to offline inventory, evidence-schema validation, and dry-run planning.
