@@ -49,3 +49,22 @@ Keep ARTEX out-of-process and preserve its AGPL-3.0 boundary. No credentials,
 signing keys, raw secrets, or unredacted traffic enter this repository. No
 kernel installation, module loading, boot changes, release, or mirror operation
 is authorized by this integration.
+
+## Offline ARTEX export hand-off
+
+The current ARTEX source provides an authenticated JSON findings export at
+`GET /api/exploration/findings/export?scope=all&format=json`; a separate
+`GET /api/traffic/export/har` produces supplementary HAR traffic, not a
+complete security-assessment envelope. An operator can download the findings
+JSON from an authorized ARTEX instance and pass it to the offline importer in
+[LKFM PR #30](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/30):
+`tools/artex_contract/import_findings.py`.
+
+The importer accepts a reviewed LKFM context envelope and a local JSON export;
+it makes no ARTEX API calls and performs no scans. It intentionally sets
+authentication to unverified, coverage to incomplete, and policy classification
+to unknown because the export alone does not prove those facts. The resulting
+transport disposition is therefore indeterminate until independent
+authentication and complete scope/coverage/evidence verification are supplied.
+No raw finding narrative, credentials, signing keys, or unredacted traffic are
+copied into the kernel repository. ARTEX status is never a kernel qualification.
