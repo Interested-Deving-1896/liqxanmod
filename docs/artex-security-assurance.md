@@ -29,7 +29,7 @@ change source, patch, config, or build inputs.
 
 ## LKFM envelope contract
 
-The shared transport contract is version 1.0.0 and is being introduced in
+The shared transport contract is version 1.0.0 and is proposed in
 [LKFM PR #30](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/30)
 at `schemas/lkfm/artex-assessment-envelope.schema.json`. The Liqxanmod adapter
 must populate its exact flavour/source/patch/config/build identity rather than
@@ -72,8 +72,7 @@ copied into the kernel repository. ARTEX status is never a kernel qualification.
 
 ## Detached-signature validation hand-off
 
-The standalone verifier work in [PR #35](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/35) was consolidated into stacked [PR #36](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/36), which carries the offline Ed25519 verifier and wires it into the envelope validator. Once those changes are reviewed and
-integrated, an operator can validate a normalized envelope with a detached
+The standalone verifier proposal in [PR #35](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/35) was superseded and closed unmerged; its replacement is stacked [PR #36](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/36). PR #36 contains the offline Ed25519 verifier and wires it into the envelope validator. After the stacked PRs are reviewed and merged in dependency order, an operator can validate a normalized envelope with a detached
 signature and an out-of-band trust store:
 
 ```bash
