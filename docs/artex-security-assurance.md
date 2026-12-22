@@ -94,3 +94,26 @@ sufficiency, or kernel qualification. In particular, signing an imported
 findings-only envelope does not clear the importer's incomplete-coverage and
 unknown-policy markers; the disposition remains indeterminate until those
 independent checks are satisfied.
+
+
+## ARTEX source and fork provenance snapshot
+
+The source repositories are not currently equivalent. At the inspected snapshot
+(2026-12-22), upstream `BaaRai/ARTEX` main was
+`3657df562e14e4ff52ddc90b3838e0778dcaae74`; the local fork
+`Interested-Deving-1896/ARTEX` main was
+`2da648a86574281a769bf7016abb595cc202842f`. GitHub's fork comparison reports
+the local fork as 154 commits behind upstream and zero commits ahead. A complete
+recursive tracked-file tree comparison found 2,327 upstream files and 2,160
+fork files: 167 upstream-only files, no fork-only files, and 475 common file
+paths with differing blob contents. These are point-in-time branch snapshots,
+not a permanent parity claim.
+
+Treat BaaRai/ARTEX as the upstream source of record and the Interested-Deving-1896
+repository as a stale downstream fork/continuation at the pinned commit above.
+Do not merge the two codebases, vendor either tree, or assume the fork contains
+the upstream security fixes. The LKFM adapter records the exact repository and
+immutable commit used by an assessment. Any future fork synchronization or
+source replacement is a separate change requiring a reviewed update plan and
+its own authorization; this integration does not modify either ARTEX source
+repository.
