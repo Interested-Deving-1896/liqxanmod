@@ -68,3 +68,31 @@ transport disposition is therefore indeterminate until independent
 authentication and complete scope/coverage/evidence verification are supplied.
 No raw finding narrative, credentials, signing keys, or unredacted traffic are
 copied into the kernel repository. ARTEX status is never a kernel qualification.
+
+
+## Detached-signature validation hand-off
+
+LKFM's follow-up [PR #35](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/35)
+introduces offline Ed25519 verification, and stacked
+[PR #36](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/36)
+wires it into the envelope validator. Once those changes are reviewed and
+integrated, an operator can validate a normalized envelope with a detached
+signature and an out-of-band trust store:
+
+```bash
+python tools/artex_contract/validate.py assessment-envelope.json \
+  --signature assessment-envelope.sig.b64 \
+  --trust-store operator-trust-store.json \
+  --verified-output verified-envelope.json
+```
+
+The signature covers the canonical normalized envelope, not ARTEX's raw
+findings-export DTO. The current ARTEX findings export does not supply this
+signature; an authorized operator or independent attestation service must sign
+the completed envelope. The trust store is never embedded or fetched by LKFM.
+Signature validity proves only that the payload matches an operator-trusted
+key. It does not establish target authorization, complete coverage, evidence
+sufficiency, or kernel qualification. In particular, signing an imported
+findings-only envelope does not clear the importer's incomplete-coverage and
+unknown-policy markers; the disposition remains indeterminate until those
+independent checks are satisfied.
