@@ -72,14 +72,12 @@ copied into the kernel repository. ARTEX status is never a kernel qualification.
 
 ## Detached-signature validation hand-off
 
-LKFM's follow-up [PR #35](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/35)
-introduces offline Ed25519 verification, and stacked
-[PR #36](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/36)
-wires it into the envelope validator. Once those changes are reviewed and
+The standalone verifier work in [PR #35](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/35) was consolidated into stacked [PR #36](https://github.com/Interested-Deving-1896/Linux-Kernel-Framework-Manager/pull/36), which carries the offline Ed25519 verifier and wires it into the envelope validator. Once those changes are reviewed and
 integrated, an operator can validate a normalized envelope with a detached
 signature and an out-of-band trust store:
 
 ```bash
+python -m pip install jsonschema==4.25.1 cryptography==44.0.3
 python tools/artex_contract/validate.py assessment-envelope.json \
   --signature assessment-envelope.sig.b64 \
   --trust-store operator-trust-store.json \
