@@ -1,0 +1,30 @@
+name: Driver Core contract
+
+on:
+  pull_request:
+    paths:
+      - "docs/integrations/driver-core.md"
+      - "tests/driver-core/**"
+      - ".github/workflows/driver-core-contract.yml"
+  push:
+    branches:
+      - integration/linux-7.5-driver-core
+    paths:
+      - "docs/integrations/driver-core.md"
+      - "tests/driver-core/**"
+      - ".github/workflows/driver-core-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  driver-core-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate integration contract
+        run: python -m unittest discover -s tests/driver-core -p "test_*.py" -v
